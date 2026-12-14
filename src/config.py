@@ -1,4 +1,6 @@
 from pathlib import Path
+from dataclasses import dataclass
+
 
 @dataclass(frozen=True)
 class WarehouseConfig:
@@ -28,10 +30,10 @@ class SimConfig:
     data_seed = 42
     @property
     def mean_pick_time(self):
-        return sum(self.pick_times) / 3
-     @property
+        return sum(self.pick_time_triangular) / 3
+    @property
     def mean_speed(self):
-        return sum(self.speeds) / 3
+        return sum(self.speed_triangular) / 3
 
 
 
