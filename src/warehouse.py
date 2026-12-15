@@ -8,6 +8,7 @@ class Item:
     aisle: int
     depth: float
 
+
 @dataclass
 class Order:
     order_id: int
@@ -33,19 +34,25 @@ class Warehouse:
         k_b = len(all_aisles)
         a_max = max(all_aisles)
 
-        D_horizon = 2 * (self.wh_cfg.depot_distance + (a_max - 1) * self.wh_cfg.aisle_distance)
-        
+        D_horizon = 2 * (
+            self.wh_cfg.depot_distance + (a_max - 1) * self.wh_cfg.aisle_distance
+        )
+
         if k_b % 2 == 0:
             D_ver = k_b * self.wh_cfg.aisle_length
         else:
-            items_with_max_a = list(item.depth for item in all_items if item.aisle == a_max)
+            items_with_max_a = list(
+                item.depth for item in all_items if item.aisle == a_max
+            )
             y_max = max(items_with_max_a)
             D_ver = (k_b - 1) * self.wh_cfg.aisle_length + 2 * y_max
-        
-        pick_time_triangular = self.sim_cfg.mean_pick_time
-        speed_triangular= self.sim_cfg.mean_speed
 
-        return (D_horizon + D_ver) / speed_triangular + pick_time_triangular * len(all_items)
+        pick_time_triangular = self.sim_cfg.mean_pick_time
+        speed_triangular = self.sim_cfg.mean_speed
+
+        return (D_horizon + D_ver) / speed_triangular + pick_time_triangular * len(
+            all_items
+        )
 
 
 # Test
