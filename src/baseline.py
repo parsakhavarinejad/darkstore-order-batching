@@ -1,9 +1,13 @@
 from warehouse import Item, Order, Warehouse
 
+
 def greedy_batching(orders, warehouse=None):
     unassigned = orders
-    n_items = {it[0]: len(it[1]) for it in unassigned}
-    print(n_items)
+    n_items = {it.order_id: len(it.items) for it in unassigned}
+
+    # sort n_items
+    sorted_orders_items = dict(sorted(n_items.items(), key=lambda item: item[1]))
+
 
 # Test
 order1 = Order(1, [Item(101, 1, 18), Item(102, 3, 5)])
