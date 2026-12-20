@@ -18,9 +18,7 @@ def generate_feasible_batches(
     capacity = warehouse.wh_cfg.cart_capacity
     feasible_batches: list[tuple[tuple[int, ...], float]] = []
 
-    def backtrack(
-        start_idx: int, current_indices: list[int], current_items: int
-    ) -> None:
+    def backtrack(start_idx: int, current_indices: list[int], current_items: int) -> None:
         for idx in range(start_idx, len(orders)):
             new_items = current_items + len(orders[idx].items)
             if new_items > capacity:
@@ -92,7 +90,8 @@ def solve_milp(
     picker_loads = []
     for p in range(num_pickers):
         load_p = solver.Sum(
-            t_b * x[(b_idx, p)] for b_idx, (_, t_b) in enumerate(feasible_batches)
+            t_b * x[(b_idx, p)]
+            for b_idx, (_, t_b) in enumerate(feasible_batches)
         )
         picker_loads.append(load_p)
         solver.Add(load_p <= c_max, f"makespan_picker_{p}")
@@ -128,9 +127,7 @@ def solve_milp(
         }
 
     batches: list[list[Order]] = []
-    picker_assignments: dict[int, list[list[Order]]] = {
-        p: [] for p in range(num_pickers)
-    }
+    picker_assignments: dict[int, list[list[Order]]] = {p: [] for p in range(num_pickers)}
 
     for b_idx, (order_indices, _) in enumerate(feasible_batches):
         for p in range(num_pickers):
@@ -161,27 +158,20 @@ if __name__ == "__main__":
 
     # 1. Solve exact MILP
     milp_res = solve_milp(orders, warehouse, wh_cfg, algo_cfg)
-    assert milp_res["status"] in (
-        "OPTIMAL",
-        "FEASIBLE",
-    ), f"MILP failed: {milp_res['status']}"
+    assert milp_res["status"] in ("OPTIMAL", "FEASIBLE"), f"MILP failed: {milp_res['status']}"
 
     # Verify MILP solution integrity
     assigned_ids = [o.order_id for b in milp_res["batches"] for o in b]
     original_ids = [o.order_id for o in orders]
     assert len(assigned_ids) == len(original_ids), "Order count mismatch!"
     assert set(assigned_ids) == set(original_ids), "Missing or duplicate orders!"
-    assert all(
-        warehouse.is_feasible(b) for b in milp_res["batches"]
-    ), "Infeasible batch!"
+    assert all(warehouse.is_feasible(b) for b in milp_res["batches"]), "Infeasible batch!"
 
     actual_picker_loads = [
         sum(warehouse.compute_batch_time(b) for b in milp_res["picker_assignments"][p])
         for p in range(wh_cfg.num_pickers)
     ]
-    assert (
-        abs(max(actual_picker_loads) - milp_res["makespan"]) < 1e-4
-    ), "Makespan mismatch!"
+    assert abs(max(actual_picker_loads) - milp_res["makespan"]) < 1e-4, "Makespan mismatch!"
 
     # 2. Compare against Greedy baseline
     greedy_batches = greedy_batching(orders, warehouse)
